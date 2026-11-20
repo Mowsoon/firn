@@ -22,7 +22,7 @@ in
         extraConfig.pipewire-pulse."50-discord-latency" = {
           "pulse.rules" = [
             {
-              matches = [ { "application.name" = "~discord.*"; } ];
+              matches = [ { "application.process.binary" = ".Discord-wrapped"; } ];
               actions.update-props = {
                 "pulse.min.req" = "1024/48000";
                 "pulse.min.quantum" = "1024/48000";
