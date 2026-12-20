@@ -144,6 +144,8 @@ in
       '';
     in
     {
+      system.checks = lib.attrValues recolor.lints;
+
       stylix = {
         enable = true;
         autoEnable = false;

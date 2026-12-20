@@ -397,6 +397,8 @@ in
       }
     ];
 
+    system.checks = lib.attrValues rgbEffects.lints;
+
     services.udev.extraRules = lib.optionalString cfg.keys.enable ''
       SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="046d", ATTRS{id/product}=="40b5", GROUP="${keysGroup}", MODE="0640", SYMLINK+="input/g915x-keyboard"
     '';

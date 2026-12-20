@@ -118,6 +118,11 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
+        system.checks = lib.concatMap (package: lib.attrValues package.lints) [
+          componentWriter
+          predictor
+          resealer
+        ];
 
         environment = {
           etc."pcrlock.d".source = staticComponents;

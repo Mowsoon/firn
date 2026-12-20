@@ -98,6 +98,14 @@ A change moves through increasingly realistic machines before it reaches the har
 | `nix run .#rehearsal` | The installer image installs `hephaestus` onto a blank virtual NVMe disk |
 | `nixos-rebuild test` | The new generation runs on the hardware until the next reboot |
 
+The Python packages also guard the system build. Their builds run their tests, and each module that
+installs one adds the `ruff` and `mypy` checks of that package to `system.checks`, so
+`nixos-rebuild` stops before activation when the code no longer passes them. These are the same
+derivations as the flake checks: they run once per change of the package source and come from the
+store otherwise. SonarCloud analyses the repository after each push; its taint analysis and the
+Python rules that ruff does not implement have no local counterpart, so its findings are triaged
+there.
+
 The `hephaestus-vm` variant is the same configuration with overrides in
 `virtualisation.vmVariantWithDisko`: NVIDIA and ASUS support are disabled, the Windows volume is a
 LUKS stand-in disk, Secure Boot keys are generated and enrolled automatically, and the password
@@ -267,10 +275,11 @@ generation, from `home/mowsoon/`. The details are in [User environment](user-env
 | `packages.x86_64-linux.theme-recolor` | Theme recolouring tool, built with its tests |
 | `packages.x86_64-linux.pcr0-predict` | PCR 0 predictor of firmware capsules, built with its tests |
 | `packages.x86_64-linux.pcr12` | PCR 12 check and TPM2 reseal tool, built with its tests |
+| `packages.x86_64-linux.pcrlock-esp` | Writer of the PCR 5 and 11 components from the ESP, built with its tests |
 | `packages.x86_64-linux.discord-soundshare-fix` | `LD_PRELOAD` library that stops Discord from restarting the stream audio, built with its test |
 | `packages.x86_64-linux.vmlinux-h` | `vmlinux.h` of the hephaestus kernel, for CO-RE BPF programs |
 | `packages.x86_64-linux.kernel-vm-modules` | `lsmod` of the `kernel-test` VM on the NixOS kernel, input of `localyesconfig` |
-| `checks.x86_64-linux` | `nixfmt`, `statix`, `deadnix`, `rgb-effects`, `rgb-effects-ruff`, `rgb-effects-mypy`, `theme-recolor`, `theme-recolor-ruff`, `theme-recolor-mypy`, `pcr0-predict`, `pcr0-predict-ruff`, `pcr0-predict-mypy`, `pcr12`, `pcr12-ruff`, `pcr12-mypy`, `discord-soundshare-fix`, `service-exposure`, `supply-chain`, `update-gate`, one `drill-<name>` per failure drill |
+| `checks.x86_64-linux` | `nixfmt`, `statix`, `deadnix`, `rgb-effects`, `rgb-effects-ruff`, `rgb-effects-mypy`, `theme-recolor`, `theme-recolor-ruff`, `theme-recolor-mypy`, `pcr0-predict`, `pcr0-predict-ruff`, `pcr0-predict-mypy`, `pcr12`, `pcr12-ruff`, `pcr12-mypy`, `pcrlock-esp`, `pcrlock-esp-ruff`, `pcrlock-esp-mypy`, `discord-soundshare-fix`, `service-exposure`, `supply-chain`, `update-gate`, one `drill-<name>` per failure drill |
 | `formatter.x86_64-linux` | `nixfmt-tree` |
 | `devShells.x86_64-linux.default` | `nixfmt-tree`, `statix`, `deadnix`, `mkpasswd` |
 | `devShells.x86_64-linux.kernel` | Toolchain of the zen kernel, clang, llvm and lld, pahole, bpftool, libbpf, QEMU, b4, git with `send-email`, the zen configuration as `KERNEL_BASE_CONFIG`, and `CLANG` set to `clang-bpf` for the BPF selftests |
