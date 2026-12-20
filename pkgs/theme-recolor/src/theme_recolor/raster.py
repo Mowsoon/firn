@@ -2,7 +2,7 @@ import io
 from collections import Counter
 from collections.abc import Callable
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 
 from theme_recolor.convert import Pixel
 from theme_recolor.errors import FormatError
@@ -15,7 +15,7 @@ def _open(data: bytes) -> Image.Image:
     try:
         image = Image.open(io.BytesIO(data))
         image.load()
-    except (UnidentifiedImageError, OSError) as err:
+    except OSError as err:
         raise FormatError("unreadable raster image") from err
     return image
 

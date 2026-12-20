@@ -6,8 +6,9 @@ from theme_recolor.errors import FormatError
 
 QUOTED_HEX = re.compile(r"""(["'])(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\1""")
 RC_TRIPLE = re.compile(
-    r"^(\w*Colou?r\w*\s*=\s*)(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\s*$", re.MULTILINE
+    r"^(\w+[ \t]*=[ \t]*)(\d{1,3}),[ \t]*(\d{1,3}),[ \t]*(\d{1,3})[ \t]*$", re.MULTILINE
 )
+COLOUR_KEY = re.compile(r"Colou?r")
 
 
 def _decode(data: bytes) -> str:
@@ -18,6 +19,8 @@ def _decode(data: bytes) -> str:
 
 
 def _triple(match: re.Match[str], convert: Callable[[str], str]) -> str:
+    if COLOUR_KEY.search(match.group(1)) is None:
+        return match.group(0)
     channels = [int(value) for value in match.group(2, 3, 4)]
     if any(value > 255 for value in channels):
         raise FormatError(f"colour out of range in {match.group(0)!r}")

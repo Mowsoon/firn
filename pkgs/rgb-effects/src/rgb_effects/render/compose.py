@@ -143,7 +143,7 @@ class Engine:
 
     def awake(self, now: float) -> bool:
         recent = self._activity.idle_for(now) < self._settings.sleep_seconds
-        return recent or self._hud.active(now) or self._sound.active(now)
+        return recent or self._hud.active() or self._sound.active(now)
 
     def frame(self, request: FrameRequest) -> tuple[Color, ...]:
         self._advance(request.now)

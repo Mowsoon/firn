@@ -100,6 +100,9 @@ async def _run_until_stopped() -> None:
     try:
         await task
     except asyncio.CancelledError:
+        current = asyncio.current_task()
+        if current is not None and current.cancelling():
+            raise
         logger.info("stopped")
 
 

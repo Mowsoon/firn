@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         asyncio.run(_send(request(arguments.duration)))
     except (FocusError, OSError, DBusError) as err:
-        logger.error("rgb-focus: %s", err)
+        logger.exception("rgb-focus: %s", err)
         return 1
     return 0
 

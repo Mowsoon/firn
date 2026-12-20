@@ -92,7 +92,7 @@ class Hud:
     def stop_focus(self) -> None:
         self._state.focus_start = None
 
-    def active(self, now: float) -> bool:
+    def active(self) -> bool:
         return bool(combo(self._state.held)) or self._state.focus_start is not None
 
     def overlay(self, now: float, minute_of_day: float) -> Overlay | None:

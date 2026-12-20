@@ -56,6 +56,17 @@ def test_rc_colour_triples_are_rewritten() -> None:
     assert result == b"[General]\nActiveTextColor=1, 2, 3\nTitleHeight=21\n"
 
 
+def test_rc_keeps_blank_line_after_rewritten_triple() -> None:
+    data = b"ActiveTextColor=252, 252, 252\n\nTitleHeight=21\n"
+    result = text.recolor_rc(data, lambda value: "#010203")
+    assert result == b"ActiveTextColor=1, 2, 3\n\nTitleHeight=21\n"
+
+
+def test_rc_ignores_triples_outside_colour_keys() -> None:
+    data = b"ButtonSize=12, 34, 56\n"
+    assert text.recolor_rc(data, lambda value: "#010203") == data
+
+
 def test_rc_rejects_out_of_range_channels() -> None:
     with pytest.raises(FormatError):
         text.recolor_rc(b"ActiveTextColor=300, 0, 0\n", lambda value: value)

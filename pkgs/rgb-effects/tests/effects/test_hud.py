@@ -129,7 +129,7 @@ def test_focus_fills_the_function_row() -> None:
 def test_focus_ends_after_the_done_blink() -> None:
     hud = _hud()
     hud.start_focus(10.0, 0.0)
-    assert hud.overlay(14.0, 600.0) is None and not hud.active(14.0)
+    assert hud.overlay(14.0, 600.0) is None and not hud.active()
 
 
 def test_stop_focus_clears_the_bar() -> None:

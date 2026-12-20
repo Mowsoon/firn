@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         asyncio.run(_send(request(arguments.action)))
     except (ScreenCommandError, OSError, DBusError) as err:
-        logger.error("rgb-screen: %s", err)
+        logger.exception("rgb-screen: %s", err)
         return 1
     return 0
 

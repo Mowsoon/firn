@@ -1,6 +1,11 @@
+import asyncio
+import os
+import signal
+
 import pytest
 from dbus_fast import Message, MessageType
 
+from rgb_effects.sources import notifications
 from rgb_effects.sources.notifications import app_name, forward_request, monitor_request
 
 NOTIFY_SIGNATURE = "susssasa{sv}i"
@@ -51,3 +56,26 @@ def test_monitor_request_matches_notify_calls_only() -> None:
 
 def test_forward_request_carries_only_the_name() -> None:
     assert forward_request("Firefox").body == ["Firefox"]
+
+
+async def _watch_forever() -> None:
+    await asyncio.Event().wait()
+
+
+async def test_run_until_stopped_returns_on_sigterm(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(notifications, "watch", _watch_forever)
+    runner = asyncio.create_task(notifications._run_until_stopped())
+    await asyncio.sleep(0)
+    os.kill(os.getpid(), signal.SIGTERM)
+    await runner
+
+
+async def test_run_until_stopped_propagates_outer_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(notifications, "watch", _watch_forever)
+    runner = asyncio.create_task(notifications._run_until_stopped())
+    await asyncio.sleep(0)
+    runner.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await runner
