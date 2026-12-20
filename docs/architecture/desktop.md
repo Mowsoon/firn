@@ -229,7 +229,7 @@ Bitwarden session live there and are not declared.
 
 - Tracking protection is locked on the strict category, and Global Privacy Control is sent.
 - DNS over HTTPS is disabled and locked, so every lookup goes through systemd-resolved and Quad9
-  over TLS, like the rest of the system.
+  or Cloudflare over TLS, like the rest of the system.
 - HTTPS-First upgrades every connection that supports it and falls back to HTTP otherwise.
   HTTPS-Only stays off because it also upgrades local development host names.
 - Bitwarden replaces the built-in password manager and form autofill, which are disabled to avoid

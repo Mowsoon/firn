@@ -4,7 +4,7 @@ let
 in
 {
   options.custom.network.dns = {
-    enable = lib.mkEnableOption "systemd-resolved with Quad9 over TLS and split DNS for local networks";
+    enable = lib.mkEnableOption "systemd-resolved with Quad9 then Cloudflare over TLS and split DNS for local networks";
   };
 
   config = lib.mkIf cfg.enable {
@@ -16,6 +16,10 @@ in
           "149.112.112.112#dns.quad9.net"
           "2620:fe::fe#dns.quad9.net"
           "2620:fe::9#dns.quad9.net"
+          "1.0.0.1#cloudflare-dns.com"
+          "1.1.1.1#cloudflare-dns.com"
+          "2606:4700:4700::1001#cloudflare-dns.com"
+          "2606:4700:4700::1111#cloudflare-dns.com"
         ];
         DNSOverTLS = true;
         Domains = [ "~." ];

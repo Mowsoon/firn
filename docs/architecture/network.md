@@ -10,6 +10,7 @@ firewall on nftables; outbound traffic is filtered per executable by OpenSnitch.
 flowchart LR
   app[Process] -- name lookup on 127.0.0.53 --> dns[systemd-resolved]
   dns -- "~. over TLS" --> quad9[Quad9]
+  quad9 -- REFUSED --> cloudflare[Cloudflare]
   dns -- local domains --> dhcp[DHCP resolver of the link]
   app -- new connection --> osn{OpenSnitch rule for the executable?}
   osn -- no --> deny[Refused]
@@ -60,15 +61,23 @@ sources offline and back online.
 
 ### DNS
 
-systemd-resolved is the only resolver. Its global servers are the four Quad9 addresses, each with
-the TLS name `dns.quad9.net`, in strict DNS-over-TLS mode: a server that cannot complete TLS is not
-used, and no query falls back to plain DNS. The routing domain `~.` sends every query to these
-global servers by default.
+systemd-resolved is the only resolver. Its global servers are the four Quad9 addresses, with the
+TLS name `dns.quad9.net`, followed by the four Cloudflare addresses, with the TLS name
+`cloudflare-dns.com`, in strict DNS-over-TLS mode: a server that cannot complete TLS is not used,
+and no query falls back to plain DNS. The routing domain `~.` sends every query to these global
+servers by default.
+
+resolved starts on the first Quad9 address and keeps the server that answers. A server that times
+out or answers `REFUSED` makes it move to the next one in the list, and later queries stay there.
+Quad9 refuses every client located in France since 2026-11-24, so the machine runs on Quad9 in
+Ireland and on Cloudflare in France
+([incident](../incidents/quad9-refused-in-france.md)). After a stay in France, Cloudflare stays in
+use until resolved restarts, at the latest at the next boot.
 
 The resolvers announced by DHCP are attached to their link with DNS-over-TLS disabled
 (`connection.dns-over-tls = 0` in NetworkManager). They only answer for the search domains of
 their own network, such as a router name on a home network. This is split DNS: public names go to
-Quad9 over TLS, local names stay on the local network.
+Quad9 or Cloudflare over TLS, local names stay on the local network.
 
 `FallbackDNS` is empty, so resolved never falls back to its built-in public resolvers. LLMNR and
 multicast DNS are disabled: the machine neither announces itself nor answers name queries on the
@@ -195,8 +204,8 @@ second off (`makestep 1 -1`), and a timer resets the resolver's servers after ev
    resolvectl status
    ```
 
-   The `Global` section shows `+DNSOverTLS`, the Quad9 servers and the domain `~.`. Each link shows
-   `-DNSOverTLS` and its DHCP resolver.
+   The `Global` section shows `+DNSOverTLS`, the Quad9 and Cloudflare servers, the server in use
+   and the domain `~.`. Each link shows `-DNSOverTLS` and its DHCP resolver.
 
 2. Resolve a public name and see which server answered.
 
@@ -268,6 +277,7 @@ second off (`makestep 1 -1`), and a timer resets the resolver's servers after ev
 | Setting | Value |
 | --- | --- |
 | `DNS` | `9.9.9.9`, `149.112.112.112`, `2620:fe::fe`, `2620:fe::9`, TLS name `dns.quad9.net` |
+| `DNS`, after Quad9 | `1.0.0.1`, `1.1.1.1`, `2606:4700:4700::1001`, `2606:4700:4700::1111`, TLS name `cloudflare-dns.com` |
 | `DNSOverTLS` | `true`, strict |
 | `Domains` | `~.` |
 | `FallbackDNS` | Empty |
