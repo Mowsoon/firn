@@ -5,7 +5,8 @@ SETTINGS = FeedSettings("/bin/gst-launch-1.0", "/plugins", 8)
 
 def test_feed_reads_the_granted_node_through_the_inherited_descriptor() -> None:
     command = feed_command(SETTINGS, 7, 110)
-    assert "fd=7" in command and "path=110" in command
+    assert "fd=7" in command
+    assert "path=110" in command
 
 
 def test_feed_limits_the_frame_rate_at_the_source() -> None:

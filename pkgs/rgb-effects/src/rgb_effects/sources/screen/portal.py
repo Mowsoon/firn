@@ -102,9 +102,15 @@ class ScreenCastPortal:
 
     async def start(self, token: str | None, interactive: bool) -> Capture:
         bus = await self._connected()
-        session = await self._create_session(bus)
+        try:
+            session = await self._create_session(bus)
+        except TimeoutError as err:
+            raise PortalError("the portal created no session in time") from err
         try:
             return await self._select_and_start(bus, session, token, interactive)
+        except TimeoutError as err:
+            await self.close(session)
+            raise PortalError("the portal started no screen cast in time") from err
         except BaseException:
             await self.close(session)
             raise
@@ -128,16 +134,19 @@ class ScreenCastPortal:
     async def _select_and_start(
         self, bus: MessageBus, session: str, token: str | None, interactive: bool
     ) -> Capture:
-        await self._request(bus, "SelectSources", "oa{sv}", [session, _sources(token)], 0)
-        timeout = DIALOG_TIMEOUT_SECONDS if interactive else QUIET_TIMEOUT_SECONDS
-        results = await self._request(bus, "Start", "osa{sv}", [session, "", {}], timeout)
+        async with asyncio.timeout(QUIET_TIMEOUT_SECONDS):
+            await self._request(bus, "SelectSources", "oa{sv}", [session, _sources(token)])
+        deadline = DIALOG_TIMEOUT_SECONDS if interactive else QUIET_TIMEOUT_SECONDS
+        async with asyncio.timeout(deadline):
+            results = await self._request(bus, "Start", "osa{sv}", [session, "", {}])
         node = _stream_node(results)
         descriptor = await self._open_remote(bus, session)
         return Capture(session, node, descriptor, _restore_token(results))
 
     async def _create_session(self, bus: MessageBus) -> str:
         options = {"session_handle_token": Variant("s", _token())}
-        results = await self._request(bus, "CreateSession", "a{sv}", [options], 0)
+        async with asyncio.timeout(QUIET_TIMEOUT_SECONDS):
+            results = await self._request(bus, "CreateSession", "a{sv}", [options])
         handle = _value(results, "session_handle")
         if not isinstance(handle, str):
             raise PortalError("the portal returned no session")
@@ -152,13 +161,13 @@ class ScreenCastPortal:
             signature="oa{sv}",
             body=[session, {}],
         )
-        reply = await self._call(bus, message, QUIET_TIMEOUT_SECONDS)
+        reply = await self._call(bus, message)
         if not reply.unix_fds:
             raise PortalError("the portal returned no PipeWire descriptor")
         return int(reply.unix_fds[0])
 
     async def _request(
-        self, bus: MessageBus, member: str, signature: str, body: list[Any], timeout: float
+        self, bus: MessageBus, member: str, signature: str, body: list[Any]
     ) -> dict[str, Any]:
         token = _token()
         body[-1] = {**body[-1], "handle_token": Variant("s", token)}
@@ -169,19 +178,18 @@ class ScreenCastPortal:
         handler = _response_handler(path, response)
         rule = f"type='signal',interface='{REQUEST}',member='Response',path='{path}'"
         bus.add_message_handler(handler)
-        await self._call(bus, _match("AddMatch", rule), QUIET_TIMEOUT_SECONDS)
+        await self._call(bus, _match("AddMatch", rule))
         try:
-            await self._call(bus, _portal_call(member, signature, body), QUIET_TIMEOUT_SECONDS)
-            async with asyncio.timeout(timeout or QUIET_TIMEOUT_SECONDS):
-                code, results = await response
+            await self._call(bus, _portal_call(member, signature, body))
+            code, results = await response
         finally:
             bus.remove_message_handler(handler)
-            await self._call(bus, _match("RemoveMatch", rule), QUIET_TIMEOUT_SECONDS)
+            await self._call(bus, _match("RemoveMatch", rule))
         return _checked(member, code, results)
 
-    async def _call(self, bus: MessageBus, message: Message, timeout: float) -> Message:
+    async def _call(self, bus: MessageBus, message: Message) -> Message:
         try:
-            async with asyncio.timeout(timeout):
+            async with asyncio.timeout(QUIET_TIMEOUT_SECONDS):
                 reply = await bus.call(message)
         except (OSError, DBusError, EOFError) as err:
             raise PortalError(f"portal call {message.member}") from err

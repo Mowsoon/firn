@@ -88,7 +88,8 @@ async def test_apply_requests_protocol_six_and_local_client() -> None:
     async with serving(fake) as server:
         await apply_sleep_state(server, "rgb-effects", SleepState(True, 300))
     bodies = dict(fake.received)
-    assert UINT.unpack(bodies[40])[0] == 6 and UINT.unpack(bodies[52])[0] & (1 << 16)
+    assert UINT.unpack(bodies[40])[0] == 6
+    assert UINT.unpack(bodies[52])[0] & (1 << 16)
 
 
 async def test_apply_fails_without_local_client_access() -> None:

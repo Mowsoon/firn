@@ -95,7 +95,7 @@ class Screen(Protocol):
 
 
 class Waiter(Protocol):
-    async def wait(self, timeout: float) -> None: ...
+    async def wait(self, timeout: float) -> None: ...  # noqa: ASYNC109
 
     def wake(self) -> None: ...
 
@@ -133,7 +133,7 @@ class EventWaiter:
     def __init__(self) -> None:
         self._event = asyncio.Event()
 
-    async def wait(self, timeout: float) -> None:
+    async def wait(self, timeout: float) -> None:  # noqa: ASYNC109
         try:
             async with asyncio.timeout(timeout):
                 await self._event.wait()

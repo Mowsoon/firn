@@ -77,7 +77,7 @@ async def test_grant_closes_the_session_descriptor(tmp_path: Path) -> None:
     capture = _capture(tmp_path, portal, saved=None)
     capture.grant()
     await _settle(capture)
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match="Bad file descriptor"):
         os.fstat(portal.descriptors[0])
 
 
@@ -93,7 +93,8 @@ async def test_leaving_full_screen_closes_the_session(tmp_path: Path) -> None:
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
-    assert closed == ["/session/1"] and not active
+    assert closed == ["/session/1"]
+    assert not active
 
 
 async def test_battery_prevents_capture(tmp_path: Path) -> None:
@@ -118,7 +119,8 @@ async def test_grant_asks_interactively_and_stores_the_token(tmp_path: Path) -> 
     capture = _capture(tmp_path, portal, saved=None)
     capture.grant()
     await _settle(capture)
-    assert portal.starts == [(None, True)] and portal.closed == ["/session/1"]
+    assert portal.starts == [(None, True)]
+    assert portal.closed == ["/session/1"]
     assert TokenStore(tmp_path / "token").read() == "token-1"
 
 

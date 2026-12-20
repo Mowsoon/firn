@@ -143,7 +143,7 @@ class ScriptedWaiter:
         self.woken = 0
         self.on_first: Callable[[], None] = lambda: None
 
-    async def wait(self, timeout: float) -> None:
+    async def wait(self, timeout: float) -> None:  # noqa: ASYNC109
         self.timeouts.append(timeout)
         if len(self.timeouts) == 1:
             self.on_first()
@@ -331,7 +331,8 @@ async def test_screen_frame_reaches_the_engine() -> None:
     frame = np.zeros((36, 64, 3), dtype=np.uint8)
     waiter.on_first = lambda: daemon.screen_frame(frame)
     await _run(daemon)
-    assert len(engine.screens) == 1 and engine.screens[0] is frame
+    assert len(engine.screens) == 1
+    assert engine.screens[0] is frame
 
 
 async def test_playing_sound_suspends_keyboard_sleep() -> None:

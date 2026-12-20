@@ -74,5 +74,5 @@ def test_scene_colors_replace_the_master_hues() -> None:
 
 
 def test_build_palette_rejects_size_out_of_range() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="palette size 9 is outside"):
         build_palette(_inputs(), 9)

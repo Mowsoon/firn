@@ -79,7 +79,8 @@ def test_falling_grain_lands_on_the_bottom_row() -> None:
     physics = _physics()
     physics.press(1, 7, 0.0, falling=True)
     physics.step(1.0, 1.0)
-    assert float(physics.fields.sand[7]) > 0.0 and not physics.fields.particles
+    assert float(physics.fields.sand[7]) > 0.0
+    assert not physics.fields.particles
 
 
 def test_enter_clears_sand_and_starts_sweep() -> None:
@@ -87,7 +88,8 @@ def test_enter_clears_sand_and_starts_sweep() -> None:
     physics.fields.sand[3] = 1.0
     physics.enter()
     physics.step(0.05, 0.05)
-    assert float(physics.fields.sand[3]) == 0.0 and float(physics.fields.wave[5, 0]) != 0.0
+    assert float(physics.fields.sand[3]) == 0.0
+    assert float(physics.fields.wave[5, 0]) != 0.0
 
 
 def test_emission_is_dark_when_nothing_happens() -> None:
@@ -139,5 +141,6 @@ def test_plane_wave_starts_on_both_edges() -> None:
     physics = _physics()
     physics.plane(1.0)
     wave = physics.fields.wave
-    assert float(wave[:, 0].min()) == 1.0 and float(wave[:, -1].min()) == 1.0
+    assert float(wave[:, 0].min()) == 1.0
+    assert float(wave[:, -1].min()) == 1.0
     assert not wave[:, 1:-1].any()

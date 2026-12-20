@@ -23,5 +23,5 @@ def test_idle_counts_from_last_event() -> None:
 
 
 def test_activity_rejects_non_positive_time_constant() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="time constant must be positive"):
         Activity(0.0, 0.0)

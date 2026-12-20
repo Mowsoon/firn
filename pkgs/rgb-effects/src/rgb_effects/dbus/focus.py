@@ -65,8 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         asyncio.run(_send(request(arguments.duration)))
-    except (FocusError, OSError, DBusError) as err:
-        logger.exception("rgb-focus: %s", err)
+    except (FocusError, OSError, DBusError):
+        logger.exception("rgb-focus failed")
         return 1
     return 0
 

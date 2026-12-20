@@ -15,7 +15,7 @@ def test_parse_hex_rejects_malformed_text(text: str) -> None:
 
 
 def test_color_rejects_channel_out_of_range() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="channel 256 is outside"):
         Color(256, 0, 0)
 
 

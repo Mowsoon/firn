@@ -61,7 +61,8 @@ def test_ctrl_lights_its_bindings_and_dims_the_rest() -> None:
     hud = _hud()
     hud.key_down(LEFT_CTRL, 0.0)
     overlay = hud.overlay(0.1, 600.0)
-    assert overlay is not None and overlay.dim == 0.25
+    assert overlay is not None
+    assert overlay.dim == 0.25
     assert {led: color.tolist() for led, color in overlay.cells.items()} == {
         18: _unit(EDIT),
         19: _unit(EDIT),
@@ -72,7 +73,8 @@ def test_category_without_color_is_skipped() -> None:
     hud = _hud()
     hud.key_down(LEFT_ALT, 0.0)
     overlay = hud.overlay(0.1, 600.0)
-    assert overlay is not None and not overlay.cells
+    assert overlay is not None
+    assert not overlay.cells
 
 
 def test_release_ends_the_mask() -> None:
@@ -106,7 +108,8 @@ def test_clock_waits_for_the_hold_delay() -> None:
     hud = _hud()
     hud.key_down(RIGHT_CTRL, 0.0)
     overlay = hud.overlay(0.2, 600.0)
-    assert overlay is not None and 0 not in overlay.cells
+    assert overlay is not None
+    assert 0 not in overlay.cells
 
 
 def test_another_key_cancels_the_clock() -> None:
@@ -114,7 +117,8 @@ def test_another_key_cancels_the_clock() -> None:
     hud.key_down(RIGHT_CTRL, 0.0)
     hud.key_down(46, 0.1)
     overlay = hud.overlay(0.6, 13 * 60)
-    assert overlay is not None and 0 not in overlay.cells
+    assert overlay is not None
+    assert 0 not in overlay.cells
 
 
 def test_focus_fills_the_function_row() -> None:
@@ -129,7 +133,8 @@ def test_focus_fills_the_function_row() -> None:
 def test_focus_ends_after_the_done_blink() -> None:
     hud = _hud()
     hud.start_focus(10.0, 0.0)
-    assert hud.overlay(14.0, 600.0) is None and not hud.active()
+    assert hud.overlay(14.0, 600.0) is None
+    assert not hud.active()
 
 
 def test_stop_focus_clears_the_bar() -> None:

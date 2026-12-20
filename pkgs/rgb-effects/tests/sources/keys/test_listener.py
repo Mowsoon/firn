@@ -17,5 +17,5 @@ def test_decode_reads_pulse_without_code() -> None:
 
 @pytest.mark.parametrize("packet", [b"", b"\x00\x10", b"\x00\x10\x01\x00", b"\x00\x10\x07"])
 def test_decode_rejects_malformed_packet(packet: bytes) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="malformed key packet"):
         decode(packet)

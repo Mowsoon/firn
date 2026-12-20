@@ -32,5 +32,5 @@ def test_sample_gives_logo_the_given_color() -> None:
 
 
 def test_build_geometry_rejects_empty_matrix() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="empty matrix"):
         build_geometry(KeyboardLayout(("Logo",), ()))

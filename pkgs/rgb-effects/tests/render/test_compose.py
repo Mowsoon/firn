@@ -146,8 +146,10 @@ def test_loud_bass_lights_the_left_columns_at_night() -> None:
         frame = engine.frame(_request(step * 0.05))
     left = [_luma(frame[row * 21]) - _luma(quiet[row * 21]) for row in range(6)]
     right = [_luma(frame[row * 21 + 20]) - _luma(quiet[row * 21 + 20]) for row in range(6)]
-    assert min(left) > 0 and sum(left) > sum(right)
-    assert frame[0].green > frame[0].red and frame[0].green > frame[0].blue
+    assert min(left) > 0
+    assert sum(left) > sum(right)
+    assert frame[0].green > frame[0].red
+    assert frame[0].green > frame[0].blue
 
 
 def test_onset_starts_a_wave_from_the_centre() -> None:
@@ -170,7 +172,8 @@ def test_notification_tint_ends_after_its_delay() -> None:
     engine = _engine()
     engine.notification(Color(255, 0, 255), 0.0)
     engine.frame(_request(5.0))
-    assert engine._notice is not None and engine._now > engine._notice[1]
+    assert engine._notice is not None
+    assert engine._now > engine._notice[1]
 
 
 def test_screen_paints_the_ring_from_the_frame_edges() -> None:
@@ -183,7 +186,8 @@ def test_screen_paints_the_ring_from_the_frame_edges() -> None:
         engine.screen_frame(frame, step * 0.05)
         colors = engine.frame(_request(step * 0.05))
     top, middle = colors[10], colors[2 * 21 + 10]
-    assert top.red > top.blue and top != middle
+    assert top.red > top.blue
+    assert top != middle
 
 
 def test_engine_stays_awake_while_a_modifier_is_held() -> None:
@@ -195,7 +199,8 @@ def test_engine_stays_awake_while_a_modifier_is_held() -> None:
 def test_engine_sleeps_after_the_sleep_delay() -> None:
     engine = _engine()
     engine.key_pressed(None, 10.0)
-    assert engine.awake(100.0) and not engine.awake(400.0)
+    assert engine.awake(100.0)
+    assert not engine.awake(400.0)
 
 
 def test_capped_limits_the_brightest_channel() -> None:

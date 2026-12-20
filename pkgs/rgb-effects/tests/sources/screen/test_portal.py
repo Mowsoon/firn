@@ -1,14 +1,18 @@
 import asyncio
 import stat
 from pathlib import Path
+from typing import cast
 
 import pytest
 from dbus_fast import Message, MessageType, Variant
+from dbus_fast.aio import MessageBus
 
 from rgb_effects.sources.screen.portal import (
     PERSIST_UNTIL_REVOKED,
+    Capture,
     PortalCancelled,
     PortalError,
+    ScreenCastPortal,
     TokenStore,
     _checked,
     _response_handler,
@@ -95,3 +99,39 @@ def test_token_store_delete_is_idempotent(tmp_path: Path) -> None:
 def test_method_return_is_not_a_response() -> None:
     reply = Message(message_type=MessageType.METHOD_RETURN, reply_serial=1)
     assert reply.member is None
+
+
+class StalledPortal(ScreenCastPortal):
+    def __init__(self, stalled: str) -> None:
+        super().__init__()
+        self.stalled = stalled
+        self.closed: list[str] = []
+
+    async def _connected(self) -> MessageBus:
+        return cast("MessageBus", object())
+
+    async def _create_session(self, bus: MessageBus) -> str:
+        if self.stalled == "create":
+            raise TimeoutError
+        return "/session/1"
+
+    async def _select_and_start(
+        self, bus: MessageBus, session: str, token: str | None, interactive: bool
+    ) -> Capture:
+        raise TimeoutError
+
+    async def close(self, session: str) -> None:
+        self.closed.append(session)
+
+
+async def test_start_reports_a_session_timeout_as_portal_error() -> None:
+    portal = StalledPortal("create")
+    with pytest.raises(PortalError, match="no session in time"):
+        await portal.start(None, interactive=True)
+
+
+async def test_start_closes_the_session_when_the_dialog_times_out() -> None:
+    portal = StalledPortal("start")
+    with pytest.raises(PortalError, match="no screen cast in time"):
+        await portal.start(None, interactive=True)
+    assert portal.closed == ["/session/1"]

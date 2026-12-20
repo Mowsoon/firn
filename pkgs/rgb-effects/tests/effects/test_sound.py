@@ -20,7 +20,8 @@ def test_silent_field_is_inactive() -> None:
 def test_loud_features_activate_the_field() -> None:
     field = SoundField(21, SETTINGS)
     field.update(_features(0.5), 10.0)
-    assert field.active(12.0) and not field.active(16.0)
+    assert field.active(12.0)
+    assert not field.active(16.0)
 
 
 def test_envelope_fades_after_silence() -> None:
@@ -34,7 +35,9 @@ def test_strong_bands_light_full_columns() -> None:
     for step in range(20):
         field.update(_features(1.0), step * 0.02)
     lit, weight = field.lift(6, 0.5)
-    assert lit.shape == (6, 21) and float(lit.min()) > 0.99 and weight == pytest.approx(0.7)
+    assert lit.shape == (6, 21)
+    assert float(lit.min()) > 0.99
+    assert weight == pytest.approx(0.7)
 
 
 def test_weak_bands_light_only_the_bottom_rows() -> None:
@@ -42,7 +45,8 @@ def test_weak_bands_light_only_the_bottom_rows() -> None:
     for step in range(20):
         field.update(_features(0.3), step * 0.02)
     lit, _ = field.lift(6, 0.5)
-    assert float(lit[-1].mean()) > 0.9 and float(lit[0].mean()) < 0.01
+    assert float(lit[-1].mean()) > 0.9
+    assert float(lit[0].mean()) < 0.01
 
 
 def test_right_heavy_sound_tilts_towards_the_right() -> None:
@@ -56,7 +60,8 @@ def test_right_heavy_sound_tilts_towards_the_right() -> None:
 def test_sound_speeds_up_the_background_while_active() -> None:
     field = SoundField(21, SETTINGS)
     field.update(_features(0.5), 0.0)
-    assert field.speed(1.0) > 0 and field.speed(20.0) == 0.0
+    assert field.speed(1.0) > 0
+    assert field.speed(20.0) == 0.0
 
 
 def _with_chroma(pitch_class: int) -> Features:

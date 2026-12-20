@@ -16,7 +16,8 @@ def test_dbfs_of_full_scale_square_is_zero() -> None:
 
 def test_band_edges_are_increasing() -> None:
     edges = band_edges(21)
-    assert len(edges) == 22 and bool(np.all(np.diff(edges) > 0))
+    assert len(edges) == 22
+    assert bool(np.all(np.diff(edges) > 0))
 
 
 def test_tone_lights_its_band_most() -> None:
@@ -44,7 +45,7 @@ def test_quiet_right_channel_reads_lower() -> None:
 
 @pytest.mark.parametrize("block", [np.zeros((0, 2)), np.zeros((16, 1)), np.zeros(16)])
 def test_process_rejects_malformed_block(block: np.ndarray) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="non-empty stereo array"):
         Analyzer(21).process(block.astype(np.float32))
 
 
@@ -62,12 +63,14 @@ def test_silence_from_the_start_reads_as_empty_bands() -> None:
 
 def test_chroma_of_a_440_is_pitch_class_a() -> None:
     chroma = Analyzer(21).process(_tone(440.0, 0.5)).chroma
-    assert chroma is not None and int(np.argmax(chroma)) == 9
+    assert chroma is not None
+    assert int(np.argmax(chroma)) == 9
 
 
 def test_chroma_sums_to_one() -> None:
     chroma = Analyzer(21).process(_tone(261.6, 0.5)).chroma
-    assert chroma is not None and float(chroma.sum()) == pytest.approx(1.0)
+    assert chroma is not None
+    assert float(chroma.sum()) == pytest.approx(1.0)
 
 
 def test_steady_tone_has_no_onset_after_settling() -> None:

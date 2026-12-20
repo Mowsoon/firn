@@ -14,7 +14,9 @@ def _background() -> Background:
 
 def test_values_stay_in_unit_range() -> None:
     values = _background().values()
-    assert values.shape == SHAPE and float(values.min()) >= 0 and float(values.max()) <= 1
+    assert values.shape == SHAPE
+    assert float(values.min()) >= 0
+    assert float(values.max()) <= 1
 
 
 def test_flow_moves_over_time() -> None:

@@ -111,7 +111,9 @@ def test_parse_config_accepts_disabled_sleep_policy() -> None:
 
 def test_parse_config_reads_screen_battery_choice() -> None:
     screen = parse_config(VALID).screen
-    assert screen is not None and screen.on_battery is False and screen.palette_seconds == 0.5
+    assert screen is not None
+    assert screen.on_battery is False
+    assert screen.palette_seconds == 0.5
 
 
 def test_parse_config_accepts_disabled_screen() -> None:

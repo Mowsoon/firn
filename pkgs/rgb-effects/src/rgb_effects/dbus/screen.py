@@ -44,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         asyncio.run(_send(request(arguments.action)))
-    except (ScreenCommandError, OSError, DBusError) as err:
-        logger.exception("rgb-screen: %s", err)
+    except (ScreenCommandError, OSError, DBusError):
+        logger.exception("rgb-screen failed")
         return 1
     return 0
 

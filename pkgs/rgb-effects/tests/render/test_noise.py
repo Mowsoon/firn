@@ -12,7 +12,8 @@ def test_sample_has_one_value_per_cell() -> None:
 
 def test_sample_stays_in_signed_unit_range() -> None:
     values = GradientNoise(1).sample(XS, YS, 0.3)
-    assert float(values.min()) >= -1.0 and float(values.max()) <= 1.0
+    assert float(values.min()) >= -1.0
+    assert float(values.max()) <= 1.0
 
 
 def test_sample_is_deterministic_for_a_seed() -> None:

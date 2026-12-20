@@ -26,13 +26,16 @@ async def _stop(seconds: float) -> None:
 
 def test_command_captures_the_sink_monitor_without_moving() -> None:
     properties = recorder_command("/bin/pw-record")[-2]
-    assert "stream.capture.sink=true" in properties and "node.dont-move=true" in properties
+    assert "stream.capture.sink=true" in properties
+    assert "node.dont-move=true" in properties
 
 
 def test_command_writes_raw_float_stereo_to_stdout() -> None:
     command = recorder_command("/bin/pw-record")
-    assert command[0] == "/bin/pw-record" and command[-1] == "-"
-    assert "--raw" in command and "f32" in command
+    assert command[0] == "/bin/pw-record"
+    assert command[-1] == "-"
+    assert "--raw" in command
+    assert "f32" in command
 
 
 async def test_capture_feeds_every_complete_block(tmp_path: Path) -> None:
