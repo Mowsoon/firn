@@ -263,8 +263,11 @@ moby version.
 
 ### Claude desktop application
 
-The Claude desktop application has no nixpkgs package. `pkgs/claude-desktop/package.nix`
-repackages the official Debian archive:
+The Claude desktop application has no nixpkgs package. `pkgs/claude-desktop/package.nix` repackages
+the official Debian archive. The release comes from the `claude-desktop-apt` flake input, the index
+of the official APT repository: the package reads the latest version of the index, with its file
+name and SHA256, so `flake.lock` pins the release and `nix flake update` moves it. The repository
+keeps every past release, so an older lock still fetches its archive. In the archive:
 
 - `autoPatchelfHook` rewrites the interpreter and library paths of the Electron binary to point at
   the Nix store;
@@ -333,16 +336,16 @@ into its database once; `~/.zsh_history` is read, not changed.
 
 ## How to update the Claude desktop application
 
-1. Set `version` in `pkgs/claude-desktop/package.nix` to the new release.
-2. Download the new archive into the store and print its hash.
+The weekly [update gate](../operations/update-gate.md) updates the application with the other
+inputs. To update it alone:
+
+1. Move the APT index to its latest revision, leaving the other inputs in place.
 
    ```bash
-   nix-prefetch-url https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_<version>_amd64.deb
+   nix flake update claude-desktop-apt
    ```
 
-   `<version>` is the new release, such as `2.26454.2`.
-
-3. Copy the printed hash into `sha256`, then apply the configuration.
+2. Apply the configuration.
 
 ## Reference
 

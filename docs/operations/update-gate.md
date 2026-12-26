@@ -3,10 +3,11 @@
 ## Overview
 
 A `nix flake update` must not reach `switch` untested. The `update-gate` application of the flake
-moves every input to its latest revision in a Git worktree, then evaluates, builds, checks and
-diffs the candidate system without activating it. The working tree and its `flake.lock` stay
-untouched: the update is accepted by copying the `flake.lock` of the run, and only after the
-failures of the run are understood.
+moves every input to its latest revision in a Git worktree, then evaluates, builds, checks and diffs
+the candidate system without activating it. The inputs include the APT index of the Claude desktop
+application, so a new release of the application goes through the gate like a nixpkgs update. The
+working tree and its `flake.lock` stay untouched: the update is accepted by copying the `flake.lock`
+of the run, and only after the failures of the run are understood.
 
 The gate starts from the last commit, `HEAD`. Uncommitted changes are left out of the candidate,
 and the run records that it left them out. The worktree lives under `~/.cache/update-gate/` and

@@ -41,14 +41,34 @@
   util-linux,
   virtiofsd,
   xdg-utils,
+  aptIndex,
 }:
-stdenv.mkDerivation (finalAttrs: {
+let
+  fields =
+    stanza:
+    lib.listToAttrs (
+      map (
+        line:
+        let
+          field = builtins.match "([^ :]+): (.*)" line;
+        in
+        lib.nameValuePair (builtins.elemAt field 0) (builtins.elemAt field 1)
+      ) (lib.filter (line: builtins.match "[^ :]+: .*" line != null) (lib.splitString "\n" stanza))
+    );
+
+  releases = lib.filter (release: release.Package or null == "claude-desktop") (
+    map fields (lib.splitString "\n\n" (builtins.readFile aptIndex))
+  );
+
+  latest = lib.last (lib.sort (a: b: lib.versionOlder a.Version b.Version) releases);
+in
+stdenv.mkDerivation {
   pname = "claude-desktop";
-  version = "2.26454.2";
+  version = latest.Version;
 
   src = fetchurl {
-    url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${finalAttrs.version}_amd64.deb";
-    sha256 = "b251a0224a8635874f33598df8ed8952b427f84815ee59580cc022d6bdb2430f";
+    url = "https://downloads.claude.ai/claude-desktop/apt/stable/${latest.Filename}";
+    sha256 = latest.SHA256;
   };
 
   nativeBuildInputs = [
@@ -140,4 +160,4 @@ stdenv.mkDerivation (finalAttrs: {
     platforms = [ "x86_64-linux" ];
     mainProgram = "claude-desktop";
   };
-})
+}

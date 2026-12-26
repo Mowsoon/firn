@@ -61,6 +61,11 @@
       url = "git+ssh://git@github.com/Mowsoon/DublinLife";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    claude-desktop-apt = {
+      url = "file+https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages";
+      flake = false;
+    };
   };
 
   outputs =

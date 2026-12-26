@@ -300,6 +300,7 @@ generation, from `home/mowsoon/`. The details are in [User environment](user-env
 | `nix-index-database` | Prebuilt nix-index database, for the command-not-found handler and comma |
 | `nixos-private` | Private repository over SSH, `flake = false`: personal data imported by modules |
 | `dublinlife` | Private repository over SSH: a Home Manager module imported by the user environment |
+| `claude-desktop-apt` | APT index of the Claude desktop application, `flake = false`: the package takes its latest release from it |
 
 ### Private input layout
 

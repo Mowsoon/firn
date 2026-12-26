@@ -72,6 +72,18 @@
         "type": "github"
       }
     },
+    "claude-desktop-apt": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-dEx0mlbuNzukPc6Lg1wNvzwpwZb6BG9uGWmI8umQuMQ=",
+        "type": "file",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1789760033,
@@ -476,6 +488,7 @@
     },
     "root": {
       "inputs": {
+        "claude-desktop-apt": "claude-desktop-apt",
         "disko": "disko",
         "dublinlife": "dublinlife",
         "home-manager": "home-manager",

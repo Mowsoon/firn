@@ -2,11 +2,14 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
   cfg = config.custom.claudeDesktop;
-  package = pkgs.callPackage ../../pkgs/claude-desktop/package.nix { };
+  package = pkgs.callPackage ../../pkgs/claude-desktop/package.nix {
+    aptIndex = inputs.claude-desktop-apt;
+  };
 in
 {
   options.custom.claudeDesktop = {
