@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.custom.network.opensnitch;
 
@@ -86,6 +91,12 @@ in
         DefaultAction = "deny";
         DefaultDuration = "once";
         InterceptUnknown = false;
+        Ebpf.ModulesPath = "${
+          config.boot.kernelPackages.opensnitch-ebpf.override {
+            llvmPackages = pkgs.llvmPackages_21;
+            inherit (pkgs.llvmPackages_21) clang-tools;
+          }
+        }/etc/opensnitchd";
       };
       rules = lib.listToAttrs (baseRules ++ executableRules ++ patternRules);
     };

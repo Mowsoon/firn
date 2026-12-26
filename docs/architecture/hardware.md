@@ -199,7 +199,8 @@ speech-dispatcher
 
 BlueZ runs with its experimental features, which report the battery level of Bluetooth headsets
 to Plasma. Pairing keys are persisted. The udev rules for Logitech wireless receivers let Solaar
-configure the devices without root.
+configure the devices without root; both come from Solaar, pinned to an older nixpkgs while one of
+its dependencies fails to build ([incident](../incidents/solaar-hid-parser-flit-core-4.md)).
 
 The G keys of the G915 X send F13 to F21 from the onboard profile of the keyboard; the Fn key never
 leaves the keyboard. XKB turns those keys into symbols Plasma already uses: F13 opens the system

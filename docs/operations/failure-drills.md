@@ -43,7 +43,9 @@ VM start script, identical except for an OVMF build without HTTP boot; the drill
 command of the machine between two boots, and the disk, the firmware variables and the TPM state
 carry over, as they would across a firmware update. That build is OVMF with the arguments of
 `OVMFFull` and HTTP boot turned off, since `OVMFFull` no longer passes its overrides to OVMF
-([incident](../incidents/ovmffull-by-name-drills.md)).
+([incident](../incidents/ovmffull-by-name-drills.md)). The disk image is written in a VM of
+`vmTools`, whose initrd must carry every library of kmod
+([incident](../incidents/vmtools-initrd-kmod-libz.md)).
 
 The drills are flake checks named `drill-<name>`. Nix caches a passed drill and runs it again only
 when one of its inputs changes: nixpkgs, disko, lanzaboote, impermanence or one of the imported

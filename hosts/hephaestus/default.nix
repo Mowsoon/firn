@@ -45,6 +45,12 @@ in
   boot.loader.timeout = 1;
 
   custom = {
+    packagePins.solaar = {
+      rev = "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+      narHash = "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=";
+      incident = "solaar-hid-parser-flit-core-4";
+    };
+
     secureBoot = {
       enable = true;
       sealedKeys = true;

@@ -3,7 +3,7 @@
   home.packages = with pkgs; [
     btop
     htop
-    nvtopPackages.nvidia
+    nvtop
     fd
     wl-clipboard
     ouch
