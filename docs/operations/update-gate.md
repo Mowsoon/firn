@@ -58,6 +58,15 @@ another commit than `HEAD`, and `--lock` takes the `flake.lock` of a commit inst
 `nix flake update`. A replay checks that the gate and its triage still recognise a known failure.
 The `diff` phase is skipped, since the running system has nothing to do with a past update.
 
+A failure can hide another: an evaluation error stops the run before the build and the drills.
+`--working-tree` closes the loop between a triage and the next run without a commit: the candidate
+is the working tree as it stands, with its staged and unstaged changes and its `flake.lock`, so
+the fixes of a triage and the lock of its run are checked together, drills and `diff` included.
+The working tree is recorded with `git stash create`, which writes a commit object without
+touching the tree, the index or the stash list; untracked files are left out, as a flake leaves
+them out. The `update` phase is skipped, and the run continues even when no input moved, which
+also checks a configuration change alone.
+
 ## How to run the gate
 
 1. From the flake directory, run the gate. It prints each phase and the path of its log as it
@@ -79,6 +88,25 @@ The `diff` phase is skipped, since the running system has nothing to do with a p
    `<run>` is the date of the run, printed as `Report in ...`.
 
 3. Apply the update as any other change, with `nixos-rebuild test`, then `switch`.
+
+## How to check the fixes of a triage
+
+1. Apply the decisions of `triage.md` in the working tree, and copy the lock of the run.
+
+   ```bash
+   cp ~/.local/state/update-gate/<run>/flake.lock flake.lock
+   ```
+
+   `<run>` is the run that was triaged. Add new files, such as an incident report, with `git add`.
+
+2. Run the gate on the working tree.
+
+   ```bash
+   nix run .#update-gate -- --working-tree
+   ```
+
+3. Triage this run in turn when it fails, and repeat until every phase passes. Then commit the
+   fixes and the lock together, and apply the update.
 
 ## How to replay a past update
 
@@ -193,7 +221,7 @@ revision into the closure.
 
 | File in the run directory | Content |
 | --- | --- |
-| `summary.json` | Base commit, whether the run is a replay and the commit of its lock, the previous nixpkgs revision and its hash, whether uncommitted changes were left out, status and duration of each phase |
+| `summary.json` | Base commit, `HEAD` when the run started, whether the run checks the working tree, whether the run is a replay and the commit of its lock, the previous nixpkgs revision and its hash, whether uncommitted changes were left out, status and duration of each phase |
 | `procedure.md`, `triage.md`, `triage.log` | The procedure given to the triage session, its report, and its errors |
 | `triage.json`, `triage-denials.json` | The full answer of the session, and the tool calls it was denied |
 | `pins.json` | The packages pinned by the candidate configuration, or `null` when it does not evaluate |

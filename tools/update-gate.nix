@@ -27,6 +27,7 @@ writeShellApplication {
   text = ''
     usage() {
       echo "usage: update-gate [--base <commit>] [--lock <commit>] [<flake directory>]" >&2
+      echo "       update-gate --working-tree [<flake directory>]" >&2
       echo "       update-gate triage [<run directory>]" >&2
       exit 2
     }
@@ -115,10 +116,13 @@ writeShellApplication {
     base=HEAD
     lock=
     directory=.
+    tree=false
+    pinned=false
     while [ $# -gt 0 ]; do
       case "$1" in
-        --base) [ $# -ge 2 ] || usage; base=$2; shift 2 ;;
-        --lock) [ $# -ge 2 ] || usage; lock=$2; shift 2 ;;
+        --working-tree) tree=true; shift ;;
+        --base) [ $# -ge 2 ] || usage; base=$2; pinned=true; shift 2 ;;
+        --lock) [ $# -ge 2 ] || usage; lock=$2; pinned=true; shift 2 ;;
         -*) usage ;;
         *) [ "$directory" = . ] || usage; directory=$1; shift ;;
       esac
@@ -128,6 +132,15 @@ writeShellApplication {
     replay=false
     if [ "$base" != HEAD ] || [ -n "$lock" ]; then
       replay=true
+    fi
+    if $tree && $pinned; then usage; fi
+    head=$(git -C "$repo" rev-parse --verify HEAD)
+    if $tree; then
+      base=$(git -C "$repo" stash create)
+      base=''${base:-HEAD}
+      if [ -n "$(git -C "$repo" ls-files --others --exclude-standard)" ]; then
+        echo "untracked files are left out of the candidate: add them with git add" >&2
+      fi
     fi
     base=$(git -C "$repo" rev-parse --verify "$base^{commit}")
     if [ -n "$lock" ]; then
@@ -160,7 +173,7 @@ writeShellApplication {
 
     mkdir -p "$run/logs"
     dirty=false
-    if ! $replay && [ -n "$(git -C "$repo" status --porcelain)" ]; then
+    if ! $replay && ! $tree && [ -n "$(git -C "$repo" status --porcelain)" ]; then
       dirty=true
       echo "uncommitted changes are left out: the candidate starts from $base" >&2
     fi
@@ -171,8 +184,14 @@ writeShellApplication {
     git -C "$repo" worktree add --quiet --detach "$worktree" "$base"
     trap 'git -C "$repo" worktree remove --force "$worktree"' EXIT
 
-    git -C "$repo" show "$base:flake.lock" > "$run/flake.lock.old"
-    if [ -n "$lock" ]; then
+    if $tree; then
+      git -C "$repo" show "$head:flake.lock" > "$run/flake.lock.old"
+    else
+      git -C "$repo" show "$base:flake.lock" > "$run/flake.lock.old"
+    fi
+    if $tree; then
+      skip update "the lock of the working tree is kept"
+    elif [ -n "$lock" ]; then
       git -C "$repo" show "$lock:flake.lock" > "$worktree/flake.lock"
       skip update "the lock of $lock is replayed"
     else
@@ -191,7 +210,7 @@ writeShellApplication {
 
     if [ "''${status[update]}" = failed ]; then
       for name in eval build check diff; do skip "$name" "the update failed"; done
-    elif [ ! -s "$run/inputs.tsv" ]; then
+    elif ! $tree && [ ! -s "$run/inputs.tsv" ]; then
       for name in eval build check diff; do skip "$name" "every input is already up to date"; done
     else
       phase eval env NIX_CONFIG="keep-going = true" nix eval --show-trace --raw "$worktree#$toplevel.drvPath"
@@ -236,11 +255,13 @@ writeShellApplication {
 
     for name in "''${phases[@]}"; do
       printf '%s\t%s\t%s\n' "$name" "''${status[$name]}" "''${seconds[$name]}"
-    done | jq -Rn --slurpfile old "$run/flake.lock.old" --arg base "$base" --arg lock "$lock" --argjson replay "$replay" --argjson dirty "$dirty" '{
+    done | jq -Rn --slurpfile old "$run/flake.lock.old" --arg base "$base" --arg lock "$lock" --argjson replay "$replay" --argjson tree "$tree" --arg head "$head" --argjson dirty "$dirty" '{
       base: $base,
       replay: $replay,
       replayedLock: (if $lock == "" then null else $lock end),
       previousNixpkgs: ($old[0].nodes[$old[0].nodes.root.inputs.nixpkgs].locked | {rev, narHash}),
+      head: $head,
+      workingTree: $tree,
       uncommittedChangesLeftOut: $dirty,
       phases: [inputs | split("\t") | {phase: .[0], status: .[1], seconds: (.[2] | tonumber)}]
     }' > "$run/summary.json"
