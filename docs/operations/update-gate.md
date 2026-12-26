@@ -64,8 +64,11 @@ is the working tree as it stands, with its staged and unstaged changes and its `
 the fixes of a triage and the lock of its run are checked together, drills and `diff` included.
 The working tree is recorded with `git stash create`, which writes a commit object without
 touching the tree, the index or the stash list; untracked files are left out, as a flake leaves
-them out. The `update` phase is skipped, and the run continues even when no input moved, which
-also checks a configuration change alone.
+them out. The previous lock, which `inputs.tsv` and `previousNixpkgs` compare against, is the
+lock of `HEAD`, or, when the working tree keeps the lock of `HEAD`, the lock before the commit
+that last changed it, so that a pin never points to the revision under test. The `update` phase
+is skipped, and the run continues even when no input moved, which also checks a configuration
+change alone.
 
 ## How to run the gate
 

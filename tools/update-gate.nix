@@ -50,6 +50,12 @@ writeShellApplication {
     When every phase passed, say so and list what diff.log implies for applying the update, such
     as a kernel change that needs nixos-rebuild boot and a reboot.
 
+    The working directory is already the configuration: read files with Read, Grep and Glob, never
+    through the shell. Each Bash call runs one of these commands alone, optionally piped into jq:
+    nix eval, nix log, nix why-depends, nix path-info, nix derivation show, jq, git log, git show,
+    and curl -s on https://api.github.com/. Any other command, cd, a loop or a chain of commands
+    with && or ; is denied; run several calls instead.
+
     You cannot modify files. Your final answer is the triage report in Markdown, in English: one
     section per failure or warning with symptom, class, cause, evidence links, decision and exit
     condition, then the proposed change of the configuration as a diff.
@@ -96,7 +102,8 @@ writeShellApplication {
         --allowedTools "Read" "Grep" "Glob" "WebFetch" "WebSearch" \
         "Bash(nix eval *)" "Bash(nix log *)" "Bash(nix why-depends *)" "Bash(nix path-info *)" \
         "Bash(nix derivation show *)" "Bash(jq *)" "Bash(git log *)" "Bash(git show *)" \
-        "Bash(curl -s https://api.github.com/*)") \
+        "Bash(curl -s https://api.github.com/*)" "Bash(curl -s \"https://api.github.com/*)" \
+        "Bash(curl -s 'https://api.github.com/*)") \
         > "$run/triage.json" 2> "$run/triage.log" \
         && jq -er .result "$run/triage.json" > "$run/triage.md"; then
         jq '[.permission_denials[]?.tool_input]' "$run/triage.json" > "$run/triage-denials.json"
@@ -185,7 +192,11 @@ writeShellApplication {
     trap 'git -C "$repo" worktree remove --force "$worktree"' EXIT
 
     if $tree; then
-      git -C "$repo" show "$head:flake.lock" > "$run/flake.lock.old"
+      previous=$head
+      if git -C "$repo" diff --quiet "$head" -- flake.lock; then
+        previous="$(git -C "$repo" log -1 --format=%H -- flake.lock)^"
+      fi
+      git -C "$repo" show "$previous:flake.lock" > "$run/flake.lock.old"
     else
       git -C "$repo" show "$base:flake.lock" > "$run/flake.lock.old"
     fi

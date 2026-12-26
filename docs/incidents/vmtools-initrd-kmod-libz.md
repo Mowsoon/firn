@@ -23,7 +23,7 @@ update, and showed once they were fixed. The system itself builds; only the dril
 | --- | --- |
 | `nixos-unstable` | 2026-12-24, `cdaea04` |
 | kmod | 34.2, linked with zlib |
-| Fixed in | nixpkgs pull request 607347, merged in `master` on 2026-12-25 |
+| Fixed in | nixpkgs pull request 607347, merged in `master` on 2026-12-25 as `21508d9` |
 
 Cause: a regression of `vmTools` upstream. Pull request 607347 builds its initrd with
 `makeInitrdNG`, which copies the libraries that the binaries need instead of a fixed list.
@@ -31,6 +31,11 @@ Cause: a regression of `vmTools` upstream. Pull request 607347 builds its initrd
 Decision: wait. The update is not applied while the drills cannot run: the kernel moves from
 7.3.4 to 7.3.11, and the drills are the only test that boots it. The pull request has reached
 `nixos-unstable-small` but not yet `nixos-unstable`.
+
+On 2026-12-26, a run of the gate on the working tree, with the lock of 2026-12-24, failed the same
+way. The generation of that lock was activated without a reboot, so the machine still runs the
+kernel 7.3.4 of the previous lock, and is not rebooted onto 7.3.11 until the drills pass. The
+revision `08188e7` of `nixos-unstable-small` carries the fix, but not the fix of the Solaar pin.
 
 Exit condition: `nixos-unstable` contains pull request 607347. Run the update gate again; the
 drills must pass before the update is applied.
@@ -40,7 +45,7 @@ drills must pass before the update is applied.
 1. Ask GitHub whether the merge commit of the pull request is an ancestor of the channel.
 
    ```bash
-   curl -s https://api.github.com/repos/NixOS/nixpkgs/compare/252b151d94d763262413e3dc6d83be6c84270b3c...nixos-unstable | jq -r .status
+   curl -s https://api.github.com/repos/NixOS/nixpkgs/compare/21508d947231c28e50f6fb6f302aa0b080127aae...nixos-unstable | jq -r .status
    ```
 
    `behind` means the channel does not carry the fix yet; `ahead` or `identical` means it does.
