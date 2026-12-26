@@ -1,8 +1,12 @@
-# nixos_config
+# firn
 
 Declarative NixOS configuration of a dual-boot workstation, an ASUS ROG Strix G17 laptop that runs
 Windows on a second disk. The configuration replaced an Arch Linux installation on 2026-10-17.
 Every change is validated in a QEMU virtual machine before it reaches the physical host.
+
+Firn is snow compacted layer after layer, no longer snow and not yet ice. The repository works the
+same way: it is a ground for advanced Linux experiments, where only what is understood and proven
+settles into the daily system.
 
 ## Overview
 
