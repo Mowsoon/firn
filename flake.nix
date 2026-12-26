@@ -90,11 +90,7 @@
       ];
       hephaestus = self.nixosConfigurations.hephaestus.config;
       supplyChain = hephaestus.custom.supplyChain.package;
-      updateGate = pkgs.callPackage ./tools/update-gate.nix {
-        nix = hephaestus.nix.package;
-        host = hephaestus.networking.hostName;
-        inherit supplyChain;
-      };
+      updateGate = hephaestus.custom.updateGate.package;
       runLint =
         name: tool: command:
         pkgs.runCommand "${name}-check" { nativeBuildInputs = [ tool ]; } ''

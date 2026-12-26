@@ -8,6 +8,8 @@
   gnugrep,
   jq,
   nix,
+  openssh,
+  systemd,
   supplyChain,
   host,
 }:
@@ -22,7 +24,9 @@ writeShellApplication {
     gnugrep
     jq
     nix
+    openssh
     supplyChain
+    systemd
   ];
   text = ''
     usage() {
@@ -78,8 +82,13 @@ writeShellApplication {
         echo "no claude binary: install the Claude desktop app, or point CLAUDE to one" >&2
         exit 1
       fi
-      if ! "$claude" auth status 2> /dev/null | jq -e .loggedIn > /dev/null; then
-        echo "claude is not logged in: run $claude auth login" >&2
+      token="''${XDG_CONFIG_HOME:-$HOME/.config}/update-gate/claude-token.cred"
+      if [ -z "''${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -e "$token" ]; then
+        CLAUDE_CODE_OAUTH_TOKEN=$(systemd-creds --user decrypt --name=claude-token "$token" -)
+        export CLAUDE_CODE_OAUTH_TOKEN
+      fi
+      if [ -z "''${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && ! "$claude" auth status 2> /dev/null | jq -e .loggedIn > /dev/null; then
+        echo "claude is not logged in: store a token in $token, see docs/operations/update-gate.md" >&2
         exit 1
       fi
 
@@ -277,6 +286,7 @@ writeShellApplication {
       phases: [inputs | split("\t") | {phase: .[0], status: .[1], seconds: (.[2] | tonumber)}]
     }' > "$run/summary.json"
 
+    echo "$run"
     echo >&2
     echo "Report in $run" >&2
     jq -r '.phases[] | "  \(.phase): \(.status)"' "$run/summary.json" >&2

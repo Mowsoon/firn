@@ -51,7 +51,31 @@ Any other command is denied without a prompt, and the denied calls are kept with
 command the triage keeps needing can be allowed on evidence. Its report, with the
 proposed incident reports and configuration change, is written to `triage.md` in the run
 directory, and the decision stays manual. The session uses the Claude Code binary of the Claude
-desktop app, already allowed by OpenSnitch, and needs one sign-in of that binary.
+desktop app, already allowed by OpenSnitch.
+
+The sign-in of that binary with `auth login` does not last: its access token expires after eight
+hours, and a new desktop session asked for it again. The triage therefore uses a long-lived token
+of the Claude subscription, made once with `claude setup-token`. The token is kept encrypted with
+`systemd-creds --user`, bound to the TPM and the user, in
+`~/.config/update-gate/claude-token.cred`, and decrypted into `CLAUDE_CODE_OAUTH_TOKEN` for the
+session only. Without that file, the triage falls back to the sign-in of the binary.
+
+The `custom.updateGate` module runs the gate, then its triage, once a week: a user timer checks
+every hour, and the run starts at the first hour on mains power with a network connection, a week
+after the previous one. A run that fails with network errors does not count, and is tried again
+an hour later. A desktop notification gives the failed phases and the path of `triage.md`; a
+critical one reports a gate or a triage that could not run. The notification also asks to renew
+the token once it is older than 330 days. The
+weekly run starts from `HEAD` of `~/.config/nixos`, like a run by hand, and never applies
+anything.
+
+A run costs little on disk and much in the store. Its directory takes 0.1 to 0.6 MB; a
+systemd-tmpfiles rule of the module removes the runs older than 90 days. Its candidate takes the
+store paths that no generation holds: 24.5 GiB for the update from 2026-11-17 to 2026-12-24,
+five weeks with a rebuild of LLVM and Python. The `result` link keeps them for 14 days at most:
+`nh clean`, every Monday with `--keep-since 14d`, removes the garbage collector roots of the runs
+with those of the generations, and the store is collected afterwards. The supply chain report of
+each candidate, 13 MB, stays under `~/.local/state/supply-chain/`.
 
 A replay runs the gate on a past update instead of a new one: `--base` takes the configuration of
 another commit than `HEAD`, and `--lock` takes the `flake.lock` of a commit instead of running
@@ -133,10 +157,26 @@ change alone.
 
 ## How to triage a run with Claude
 
-1. Sign in once with the Claude Code binary of the desktop app. The command opens the browser.
+1. Once a year, make a long-lived token with the Claude Code binary of the desktop app. The
+   command opens the browser and prints the token.
 
    ```bash
-   "$(find ~/.config/Claude/claude-code -name claude -type f | sort -V | tail -n 1)" auth login
+   "$(find ~/.config/Claude/claude-code -name claude -type f | sort -V | tail -n 1)" setup-token
+   ```
+
+   Store it encrypted: the first command creates the directory, the second reads the pasted token
+   without echoing it and encrypts it, the third clears it from the shell.
+
+   ```bash
+   mkdir -p ~/.config/update-gate
+   ```
+
+   ```bash
+   read -rs token && printf '%s' "$token" | systemd-creds --user encrypt --name=claude-token - ~/.config/update-gate/claude-token.cred
+   ```
+
+   ```bash
+   unset token
    ```
 
 2. Hand the last run, or the run given as argument, to the triage session. It takes a few

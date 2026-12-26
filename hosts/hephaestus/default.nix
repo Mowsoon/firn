@@ -11,6 +11,7 @@ in
     ./opensnitch.nix
     ../../modules/core/unfree.nix
     ../../modules/core/package-pins.nix
+    ../../modules/core/update-gate.nix
     ../../modules/core/root-rollback.nix
     ../../modules/core/persistence.nix
     ../../modules/core/snapshots.nix
@@ -83,6 +84,7 @@ in
     hardening.enable = true;
 
     supplyChain.enable = true;
+    updateGate.enable = true;
 
     docker.enable = true;
 
