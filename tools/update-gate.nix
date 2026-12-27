@@ -253,7 +253,7 @@ writeShellApplication {
     fi
 
     logs=()
-    for name in eval build check; do
+    for name in update eval build check; do
       if [ -e "$run/$name.log" ]; then logs+=("$run/$name.log"); fi
     done
     cat /dev/null "''${logs[@]}" | grep -E '^(trace: )?evaluation warning:|^trace: warning:' | sort -u > "$run/warnings.txt" || true

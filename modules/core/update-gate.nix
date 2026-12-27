@@ -72,18 +72,28 @@ in
             ${notify} --urgency=critical "Update gate failed to run" "journalctl --user -u update-gate"
             exit 1
           fi
-          if [ -s "$run/network.txt" ] && ${pkgs.jq}/bin/jq -e '[.phases[] | select(.status == "failed")] | length > 0' "$run/summary.json" > /dev/null; then
+          failed=$(${pkgs.jq}/bin/jq -r '[.phases[] | select(.status == "failed") | .phase] | join(", ")' "$run/summary.json")
+          if [ -n "$failed" ] && [ -s "$run/network.txt" ]; then
             echo "network errors in $run, next try in an hour"
             exit 0
           fi
-          touch "$stamp"
+          if [ -z "$failed" ] && [ ! -s "$run/inputs.tsv" ]; then
+            echo "no input moved, next try in an hour"
+            rm -r "$run"
+            exit 0
+          fi
 
-          verdict=$(${pkgs.jq}/bin/jq -r '[.phases[] | select(.status == "failed") | .phase]
-            | if length == 0 then "every phase passed" else "failed: \(join(", "))" end' "$run/summary.json")
+          verdict="every phase passed"
+          if [ -n "$failed" ]; then
+            verdict="failed: $failed"
+          fi
           if [ -e "$token" ] && [ $(($(date +%s) - $(stat -c %Y "$token"))) -gt ${tokenRenewal} ]; then
             verdict="$verdict; the Claude token is close to its expiry, renew it"
           fi
-          if ${gate} triage "$run"; then
+          triaged=true
+          ${gate} triage "$run" || triaged=false
+          touch "$stamp"
+          if $triaged; then
             ${notify} "Update gate: $verdict" "Triage in $run/triage.md"
           else
             ${notify} --urgency=critical "Update gate: $verdict" "The triage failed: see $run/triage.log"

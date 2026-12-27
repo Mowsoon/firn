@@ -63,12 +63,13 @@ session only. Without that file, the triage falls back to the sign-in of the bin
 
 The `custom.updateGate` module runs the gate, then its triage, once a week: a user timer checks
 every hour, and the run starts at the first hour on mains power with a network connection, a week
-after the previous one. A run that fails with network errors does not count, and is tried again
-an hour later. A desktop notification gives the failed phases and the path of `triage.md`; a
-critical one reports a gate or a triage that could not run. The notification also asks to renew
-the token once it is older than 330 days. The
-weekly run starts from `HEAD` of `~/.config/nixos`, like a run by hand, and never applies
-anything.
+after the previous one. The week counts once the triage has ended, in `last-run`. A run that a
+reboot interrupts, that fails with network errors or that finds no input to move does not count,
+and is tried again an hour later; the run without a moved input leaves no directory. A desktop
+notification gives the failed phases and the path of `triage.md`; a critical one reports a gate
+or a triage that could not run. The notification also asks to renew the token once it is older
+than 330 days. The weekly run starts from `HEAD` of `~/.config/nixos`, like a run by hand, and
+never applies anything.
 
 A run costs little on disk and much in the store. Its directory takes 0.1 to 0.6 MB; a
 systemd-tmpfiles rule of the module removes the runs older than 90 days. Its candidate takes the

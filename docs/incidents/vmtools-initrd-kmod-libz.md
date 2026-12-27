@@ -28,17 +28,19 @@ update, and showed once they were fixed. The system itself builds; only the dril
 Cause: a regression of `vmTools` upstream. Pull request 607347 builds its initrd with
 `makeInitrdNG`, which copies the libraries that the binaries need instead of a fixed list.
 
-Decision: wait. The update is not applied while the drills cannot run: the kernel moves from
+Decision: wait. The update was not to be applied while the drills cannot run: the kernel moves from
 7.3.4 to 7.3.11, and the drills are the only test that boots it. The pull request has reached
 `nixos-unstable-small` but not yet `nixos-unstable`.
 
 On 2026-12-26, a run of the gate on the working tree, with the lock of 2026-12-24, failed the same
-way. The generation of that lock was activated without a reboot, so the machine still runs the
-kernel 7.3.4 of the previous lock, and is not rebooted onto 7.3.11 until the drills pass. The
-revision `08188e7` of `nixos-unstable-small` carries the fix, but not the fix of the Solaar pin.
+way. The generation of that lock had been activated without a reboot, which left the NVIDIA
+libraries 620.85.02 on the kernel module 595.112.07 and broke every new NVML client. The machine
+was therefore rebooted onto 7.3.11 the same evening, before the drills could run, and booted
+normally. The drills of this lock remain to be run. The revision `08188e7` of
+`nixos-unstable-small` carries the fix, but not the fix of the Solaar pin.
 
 Exit condition: `nixos-unstable` contains pull request 607347. Run the update gate again; the
-drills must pass before the update is applied.
+drills must pass before the next update is applied.
 
 ## How to check whether nixos-unstable carries the fix
 
